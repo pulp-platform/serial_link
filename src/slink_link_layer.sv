@@ -191,7 +191,7 @@ module slink_link_layer #(
             data_out_o = axis_in_req_i.t.data;
             if (data_out_ready_i) begin
               link_state_d = LinkSendBusy;
-              if (link_out_index_d >= $bits(axis_in_req_i.t.data)) begin
+              if (link_out_index_d >= PayloadSplits * NumChannels * NumLanes * (1 + EnDdr)) begin
                 link_state_d = LinkSendIdle;
                 axis_in_rsp_o.tready = 1'b1;
               end
@@ -204,7 +204,7 @@ module slink_link_layer #(
           data_out_o = axis_in_req_i.t.data >> link_out_index_q;
           if (data_out_ready_i) begin
             link_out_index_d = link_out_index_q + NumChannels * NumLanes * (1 + EnDdr);
-            if (link_out_index_d >= $bits(axis_in_req_i.t.data)) begin
+            if (link_out_index_d >= PayloadSplits * NumChannels * NumLanes * (1 + EnDdr)) begin
               link_state_d = LinkSendIdle;
               axis_in_rsp_o.tready = 1'b1;
             end
